@@ -5,6 +5,8 @@ export interface Product {
   descripcion: string;
   precio: number;
   disponible: boolean;
+  img?: string;
+  descuento?: number;
 }
 
 export interface PaginatedProducts {

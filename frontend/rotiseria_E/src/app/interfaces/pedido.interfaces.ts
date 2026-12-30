@@ -14,8 +14,9 @@ export interface Pedido {
   id_user: number;
   nombre: string;
   telefono: string;
-  estado: 'pendiente' | 'confirmado' | 'cancelado';
-  fecha: string; 
+  estado: string;
+  fecha: string;
+  fecha_pedido?: string;
   ordenes: OrdenItem[];
   usuario?: User;
   total: number;
@@ -49,6 +50,7 @@ export interface CartItem {
   img: string; 
   cantidad: number;
   especificaciones: string;
+  descuento?: number; 
 }
 
 export interface PaginatedOrdenes {
