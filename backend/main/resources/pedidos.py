@@ -27,6 +27,7 @@ class Pedido(Resource):
 
     @jwt_required()
     @role_required(['USER', 'ADMIN', 'EMPLEADO'])
+
     def put(self, id):
         pedido = db.session.get(PedidoModel, id)
         if not pedido:

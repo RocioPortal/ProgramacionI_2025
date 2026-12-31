@@ -10,7 +10,6 @@ from flask_mail import Mail
 from flask_cors import CORS 
 
 
-# Inicializaciones fuera de create_app
 api = Api()
 db = SQLAlchemy()
 migrate = Migrate()

@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../services/cart'; 
 import { Product as RealProduct } from '../../interfaces/product.interfaces'; 
+import { AuthService } from '../../services/auth';
 
 interface Product {
   id_prod: number; 
@@ -85,7 +86,9 @@ export class CategoryPage implements OnInit {
   // 5. INYECTAMOS EL CART SERVICE
   constructor(
     private route: ActivatedRoute,
-    private cartService: CartService
+    private cartService: CartService,
+    private auth: AuthService,
+    private router: Router
   ) { }
 
   ngOnInit() {
@@ -101,6 +104,12 @@ export class CategoryPage implements OnInit {
 
   // 6. CREAMOS LA FUNCIÓN 'addToCart'
   addToCart(product: Product) {
+  if (!this.auth.isLoggedIn()) {
+    if (confirm('Para hacer un pedido tenés que iniciar sesión o registrarte. ¿Querés hacerlo ahora?')) {
+      this.router.navigate(['/login']);
+    }
+  return;
+}
     // Transformamos el producto de "prueba" a un producto "real"
     // que el CartService pueda entender
     const productToAdd: RealProduct = {

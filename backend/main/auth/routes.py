@@ -48,6 +48,7 @@ def register():                                                 #crea el usuario
     try:
         nuevo_usuario = Usuario.from_json(data)
         nuevo_usuario.estado = 'suspendido'
+        nuevo_usuario.rol = 'USER'
         db.session.add(nuevo_usuario)
         db.session.commit()
 
