@@ -59,7 +59,8 @@ export class Productos implements OnInit {
       nombre: ['', Validators.required],
       descripcion: ['', Validators.required],
       precio: [null, [Validators.required, Validators.min(0)]],
-      disponible: [true]
+      disponible: [true],
+      categoria: ['caserito']
     });
   }
 
@@ -84,7 +85,8 @@ export class Productos implements OnInit {
         nombre: producto.nombre,
         descripcion: producto.descripcion,
         precio: producto.precio,
-        disponible: producto.disponible
+        disponible: producto.disponible,
+        categoria: (producto as any).categoria
     });
     this.mostrarLista = false;
     this.mostrarDetalle = true;
@@ -97,6 +99,7 @@ export class Productos implements OnInit {
     this.mostrarLista = false;
     this.mostrarDetalle = false;
     this.mostrarFormulario = true;
+    this.productForm.reset({ disponible: true, categoria: 'caserito' });
   }
 
   verLista() {

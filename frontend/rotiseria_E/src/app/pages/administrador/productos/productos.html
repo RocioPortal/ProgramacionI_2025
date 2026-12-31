@@ -10,17 +10,15 @@
       <div class="input-group">
         <span class="input-group-text"><i class="bi bi-search"></i></span>
         <input type="text" class="form-control" formControlName="nombre" placeholder="Buscar por nombre...">
-        
         <span class="input-group-text" style="border-left: 1px solid #dee2e6;">Precio Máx:</span>
         <input type="number" class="form-control" formControlName="precio_max" placeholder="Ej: 10000" style="max-width: 150px;">
-        
         <button type="submit" class="btn btn-primary">Filtrar</button>
       </div>
     </form>
 
-    <app-product-list 
-      [products]="products" 
-      listStyle="card" 
+    <app-product-list
+      [products]="products"
+      listStyle="card"
       userRole="admin"
       (productSelect)="verDetalle($event)">
     </app-product-list>
@@ -49,7 +47,7 @@
       <button (click)="verLista()" class="btn btn-outline-light" style="width: 90px; margin-right: 10px;">← volver</button>
       <h2 class="text-center">EDITAR {{ productoSeleccionado.nombre | uppercase }}</h2>
     </div>
-    
+
     <form [formGroup]="productForm" (ngSubmit)="submitProductForm()" class="card p-4">
       <div class="text-center mb-3">
         <img [src]="getProductImage(productoSeleccionado.nombre)" [alt]="productoSeleccionado.nombre" class="product-img-detail" style="max-height: 150px; object-fit: contain;">
@@ -62,12 +60,23 @@
       <div class="mb-3">
         <label class="form-label fw-bold">Descripción</label>
         <textarea class="form-control" rows="3" formControlName="descripcion"></textarea>
-         <div *ngIf="productForm.get('descripcion')?.invalid && productForm.get('descripcion')?.touched" class="text-danger small mt-1">Descripción es requerida.</div>
+        <div *ngIf="productForm.get('descripcion')?.invalid && productForm.get('descripcion')?.touched" class="text-danger small mt-1">Descripción es requerida.</div>
       </div>
       <div class="mb-3">
         <label class="form-label fw-bold">Precio</label>
         <input type="number" class="form-control" formControlName="precio">
         <div *ngIf="productForm.get('precio')?.invalid && productForm.get('precio')?.touched" class="text-danger small mt-1">Precio es requerido y debe ser positivo.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-bold">Categoría</label>
+        <select class="form-select" formControlName="categoria">
+          <option value="entre_panes">Entre Panes</option>
+          <option value="pizzas">Pizzas</option>
+          <option value="empanadas">Empanadas</option>
+          <option value="pastas">Pastas</option>
+          <option value="bebidas">Bebidas</option>
+          <option value="caserito">Caserito</option>
+        </select>
       </div>
       <div class="form-check form-switch mb-3 fs-5">
         <input class="form-check-input" type="checkbox" role="switch" formControlName="disponible" id="disponibleCheckEdit">
@@ -85,12 +94,12 @@
       <button (click)="verLista()" class="btn btn-outline-light" style="width: 90px; margin-right: 10px;">← volver</button>
       <h2 class="text-center">Añadir producto</h2>
     </div>
-    
+
     <form [formGroup]="productForm" (ngSubmit)="submitProductForm()" class="card p-4">
       <div class="mb-3">
         <label class="form-label fw-bold">Nombre</label>
         <input type="text" class="form-control" formControlName="nombre" placeholder="Nombre del producto">
-         <div *ngIf="productForm.get('nombre')?.invalid && productForm.get('nombre')?.touched" class="text-danger small mt-1">Nombre es requerido.</div>
+        <div *ngIf="productForm.get('nombre')?.invalid && productForm.get('nombre')?.touched" class="text-danger small mt-1">Nombre es requerido.</div>
       </div>
       <div class="mb-3">
         <label class="form-label fw-bold">Descripción</label>
@@ -100,7 +109,18 @@
       <div class="mb-3">
         <label class="form-label fw-bold">Precio</label>
         <input type="number" class="form-control" formControlName="precio" placeholder="$">
-         <div *ngIf="productForm.get('precio')?.invalid && productForm.get('precio')?.touched" class="text-danger small mt-1">Precio es requerido y debe ser positivo.</div>
+        <div *ngIf="productForm.get('precio')?.invalid && productForm.get('precio')?.touched" class="text-danger small mt-1">Precio es requerido y debe ser positivo.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-bold">Categoría</label>
+        <select class="form-select" formControlName="categoria">
+          <option value="entre_panes">Entre Panes</option>
+          <option value="pizzas">Pizzas</option>
+          <option value="empanadas">Empanadas</option>
+          <option value="pastas">Pastas</option>
+          <option value="bebidas">Bebidas</option>
+          <option value="caserito">Caserito</option>
+        </select>
       </div>
       <div class="form-check form-switch mb-3 fs-5">
         <input class="form-check-input" type="checkbox" role="switch" formControlName="disponible" id="disponibleCheckNew">
