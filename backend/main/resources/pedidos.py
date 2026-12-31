@@ -5,7 +5,7 @@ from main.models import PedidoModel, OrdenModel, ProductoModel
 from .. import db
 from main.auth.decorators import role_required
 
-class Pedido(Resource):
+class Pedido(Resource):              
     @jwt_required()
     @role_required(['USER', 'ADMIN', 'EMPLEADO'])
     def get(self, id):
@@ -36,8 +36,6 @@ class Pedido(Resource):
         data = request.get_json()
         pedido.nombre = data.get('nombre', pedido.nombre)
         
-        # --- NOVEDAD 1: ACTUALIZAR ESPECIFICACIONES (NOTAS) ---
-        # Recibimos la lista de órdenes desde Angular y actualizamos una por una
         ordenes_data = data.get('ordenes')
         if ordenes_data:
             for ord_data in ordenes_data:
@@ -47,7 +45,6 @@ class Pedido(Resource):
                     # Verificamos que la orden exista y pertenezca a este pedido por seguridad
                     if orden_db and orden_db.id_pedido == pedido.id_pedido:
                         orden_db.especificaciones = ord_data.get('especificaciones', orden_db.especificaciones)
-        # ------------------------------------------------------
 
         nuevo_estado = data.get('estado')
         
@@ -60,15 +57,13 @@ class Pedido(Resource):
 
             from main.models import UsuarioModel
             from main.mail.functions import sendMail
-            from main.models.notificaciones import Notificacion # Importamos tu modelo
+            from main.models.notificaciones import Notificacion
 
-            # --- NOVEDAD 2: CREAR NOTIFICACIÓN EN LA BASE DE DATOS ---
             nueva_notificacion = Notificacion(
                 id_user=pedido.id_user,
                 mensaje=f"Tu pedido #{pedido.id_pedido} ahora se encuentra en estado: {nuevo_estado.upper()}"
             )
             db.session.add(nueva_notificacion)
-            # ---------------------------------------------------------
 
             cliente = db.session.get(UsuarioModel, pedido.id_user)
             if cliente and cliente.email:
@@ -108,11 +103,12 @@ class Pedidos(Resource):
         pedidos_query = db.session.query(PedidoModel)
 
         if usuario_actual and usuario_actual.rol == 'USER':
-            pedidos_query = pedidos_query.filter(PedidoModel.id_user == int(usuario_actual_id))
+            pedidos_query = pedidos_query.filter(PedidoModel.id_user == int(usuario_actual_id)) 
         else:
             if request.args.get('id_user'):
-                pedidos_query = pedidos_query.filter(PedidoModel.id_user == int(request.args.get('id_user')))
+                pedidos_query = pedidos_query.filter(PedidoModel.id_user == int(request.args.get('id_user'))) 
 
+        # Filtros 
         estado = request.args.get('estado')
         if estado:
             pedidos_query = pedidos_query.filter(PedidoModel.estado.ilike(f"%{estado}%"))
@@ -167,18 +163,24 @@ class Pedidos(Resource):
                         db.session.rollback()
                         return {"mensaje": f"Producto con ID {id_prod} no encontrado"}, 404
 
-                    descuento = getattr(producto, 'descuento', 0) or 0
-                    precio_rebajado = producto.precio - (producto.precio * descuento / 100)
-                    precio_final = precio_rebajado * cantidad
-
-                    orden = OrdenModel(
-                        id_pedido=nuevo_pedido.id_pedido,
-                        id_prod=id_prod,
-                        cantidad=cantidad,
-                        especificaciones=prod.get("especificaciones", ""),
-                        precio_total=precio_final
-                    )
-                    db.session.add(orden)
+        #DESCUENTOS
+                # 1. Obtenemos el descuento (si no tiene, asumimos 0)
+                descuento = getattr(producto, 'descuento', 0)
+                
+                # 2. Calculamos el precio real rebajado
+                precio_rebajado = producto.precio - (producto.precio * descuento / 100)
+                
+                # 3. Lo multiplicamos por la cantidad y lo guardamos
+                precio_final = precio_rebajado * cantidad
+                    
+                orden = OrdenModel(
+                    id_pedido=nuevo_pedido.id_pedido,
+                    id_prod=id_prod,
+                    cantidad=cantidad,
+                    especificaciones=prod.get("especificaciones", ""),
+                    precio_total=precio_final
+                 )
+                db.session.add(orden)
 
                 db.session.commit()  
 

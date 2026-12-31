@@ -1,6 +1,6 @@
 from .. import db
 from datetime import datetime
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash    
 
 class Usuario(db.Model):
     __tablename__ = 'usuario'
@@ -13,21 +13,21 @@ class Usuario(db.Model):
     password = db.Column(db.String(128), nullable=False)
     telefono = db.Column(db.String(20))
 
-    pedidos = db.relationship('Pedido', back_populates='usuario', cascade='all, delete-orphan')
-    valoraciones = db.relationship('Valoracion', back_populates='usuario', cascade="all, delete-orphan")
-    notificaciones = db.relationship('Notificacion', back_populates='usuario', cascade="all, delete-orphan")
+    pedidos = db.relationship('Pedido', back_populates='usuario', cascade='all, delete-orphan')  
+    valoraciones = db.relationship('Valoracion', back_populates='usuario', cascade="all, delete-orphan")  
+    notificaciones = db.relationship('Notificacion', back_populates='usuario', cascade="all, delete-orphan")   
 
-    # ----- Autenticación -----
+    # ----- Autenticación ----- 
 
     @property
-    def plain_password(self):
+    def plain_password(self):   
         raise AttributeError('La contraseña no se puede leer.')
 
-    @plain_password.setter
+    @plain_password.setter                
     def plain_password(self, password):
         self.password = generate_password_hash(password)
 
-    def validate_pass(self, password):
+    def validate_pass(self, password):      
         return check_password_hash(self.password, password)
 
 
@@ -80,7 +80,7 @@ class Usuario(db.Model):
             rol=rol
         )
 
-        if password:
+        if password:               
             usuario.plain_password = password
 
         return usuario

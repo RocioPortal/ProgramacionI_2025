@@ -76,6 +76,6 @@ export const routes: Routes = [
   { path: 'empleado/stock', component: Stock, canActivate: [authGuard, roleGuard(['EMPLEADO'])] },
 
   // --- Ruta por defecto
-  { path: '', redirectTo: 'index', pathMatch: 'full' },
-  { path: '**', redirectTo: 'bienvenida' }
+  { path: '', redirectTo: 'index', pathMatch: 'full' },  
+  { path: '**', redirectTo: 'bienvenida' }  
 ];
