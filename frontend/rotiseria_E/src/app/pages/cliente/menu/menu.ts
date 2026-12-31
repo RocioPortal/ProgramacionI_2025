@@ -45,15 +45,16 @@ export class Menu implements OnInit {
       error: (error) => console.error('Error al cargar productos:', error)
     });
   }
-
+  
   aplicarFiltros(texto: string): void {
-    this.filtroNombre = texto; 
-    
+    this.filtroNombre = texto;
+
     if (this.filtroNombre.trim() === '') {
       this.productosFiltrados = this.productos;
     } else {
       this.productosFiltrados = this.productos.filter(producto =>
-        producto.nombre.toLowerCase().includes(this.filtroNombre.toLowerCase())
+        `${producto.nombre} ${producto.categoria}`.toLowerCase().replace('_', ' ')
+          .includes(this.filtroNombre.toLowerCase())
       );
     }
   }
