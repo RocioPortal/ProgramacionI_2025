@@ -28,7 +28,6 @@ export class ProductListComponent {
     this.productSelect.emit(product);
   }
 
-  // 3. AÑADE LA FUNCIÓN 'addToCart'
   addToCart(product: Product) {
     if (!(product as any).disponible) return;
 

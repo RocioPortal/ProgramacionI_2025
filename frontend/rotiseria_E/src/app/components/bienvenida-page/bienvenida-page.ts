@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-interface OnboardingStep {
+interface OnboardingStep { 
   imageSrc: string;
   imageAlt: string;
   title: string;
@@ -11,7 +11,7 @@ interface OnboardingStep {
   nextLink: string;
 }
 
-@Component({
+@Component({                        
   selector: 'app-bienvenida-page',
   standalone: true,
   imports: [CommonModule, RouterLink],
@@ -21,7 +21,7 @@ interface OnboardingStep {
 export class BienvenidaPage implements OnInit {
 
   currentStep: OnboardingStep | undefined;
-  private allSteps: OnboardingStep[] = [
+  private allSteps: OnboardingStep[] = [        
     {
       imageSrc: 'assets/bienvenida1/image.png',
       imageAlt: 'Elegí tu producto favorito',
@@ -48,9 +48,8 @@ export class BienvenidaPage implements OnInit {
     }
   ];
 
-  constructor(private route: ActivatedRoute) { }
-
-  ngOnInit(): void {
+  constructor(private route: ActivatedRoute) { }  
+  ngOnInit(): void {                       
     this.route.paramMap.subscribe(params => {
       const stepParam = params.get('step');
       const stepNumber = stepParam ? parseInt(stepParam, 10) : 1;

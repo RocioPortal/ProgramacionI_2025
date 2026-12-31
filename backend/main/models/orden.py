@@ -4,18 +4,17 @@ class Orden(db.Model):
     __tablename__ = 'orden'
 
     id_orden = db.Column(db.Integer, primary_key=True) 
-    id_pedido = db.Column(db.Integer, db.ForeignKey('pedidos.id_pedido'), nullable=False)
-    id_prod = db.Column(db.Integer, db.ForeignKey('productos.id_prod'), nullable=False)
+    id_pedido = db.Column(db.Integer, db.ForeignKey('pedidos.id_pedido'), nullable=False)  
+    id_prod = db.Column(db.Integer, db.ForeignKey('productos.id_prod'), nullable=False)   
 
     cantidad = db.Column(db.Integer, nullable=False)
     especificaciones = db.Column(db.String(200), nullable=True)
     precio_total = db.Column(db.Float, nullable=False)
 
-    # Relaciones con Pedido y Producto
-    pedido = db.relationship("Pedido", back_populates="ordenes", lazy='joined')
+    pedido = db.relationship("Pedido", back_populates="ordenes", lazy='joined')  
     producto = db.relationship("Producto", back_populates="ordenes", lazy='joined')
 
-    def to_json_complete(self):
+    def to_json_complete(self):   
         return {
             "id_orden": self.id_orden,
             "cantidad": self.cantidad,
@@ -25,7 +24,7 @@ class Orden(db.Model):
             "pedido": self.pedido.to_json_short() if self.pedido else None
         }
 
-    @staticmethod
+    @staticmethod                     
     def from_json(data):
         cantidad = data.get("cantidad", 1)
         if cantidad <= 0:
@@ -35,14 +34,14 @@ class Orden(db.Model):
         if precio_total < 0:
             raise ValueError("El precio total no puede ser negativo")
 
-        return Orden(
+        return Orden(                   
             cantidad=cantidad,
             especificaciones=data.get("especificaciones"),
             precio_total=precio_total,
             id_pedido=data.get("id_pedido"),
             id_prod=data.get("id_prod")
         )
-    def to_json(self):
+    def to_json(self):  
         return {
             "id_orden": self.id_orden,
             "cantidad": self.cantidad,

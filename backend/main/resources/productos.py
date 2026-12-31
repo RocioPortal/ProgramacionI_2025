@@ -31,21 +31,21 @@ class Producto(Resource):
         producto.disponible = data.get('disponible', producto.disponible)
         producto.descuento = data.get('descuento', producto.descuento)
 
-        # LÓGICA DE NOTIFICACIONES POR MAIL ---
+
+        # NOTIFICACIONES POR MAIL 
         if data.get('notificar') == True:
-            clientes = db.session.query(UsuarioModel).filter(UsuarioModel.rol == 'USER').all()
+            clientes = db.session.query(UsuarioModel).filter(UsuarioModel.rol == 'USER').all() 
             correos = [cliente.email for cliente in clientes]
             
             if correos:
                 sendMail(
                     to=correos,
                     subject=f"¡Oferta especial en {producto.nombre}!",
-                    template='promo_mail', 
+                    template='promo_mail',  
                     producto=producto
                 )
-        # -----------------------------------------------
 
-        db.session.commit()
+        db.session.commit()  
         return {'message': 'Producto actualizado con éxito'}, 200
 
     @jwt_required()
