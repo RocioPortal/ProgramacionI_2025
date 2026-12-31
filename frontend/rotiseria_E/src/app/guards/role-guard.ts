@@ -8,8 +8,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {      //¿t
     const router = inject(Router);
 
     if (!authService.isLoggedIn()) {
-      router.navigate(['/login']);
-      return false;
+      return false; 
     }
 
     const userRole = authService.getRole();          //obtiene rol del usuario actual y compara con la lista de roles permitidos

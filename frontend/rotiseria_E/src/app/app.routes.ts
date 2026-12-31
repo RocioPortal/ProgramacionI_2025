@@ -48,15 +48,15 @@ export const routes: Routes = [
   { path: 'bienvenida/:step', component: BienvenidaPage },
 
   // --- Rutas de Cliente ---
-  { path: 'cliente/menu', component: ClienteMenu, canActivate: [authGuard, roleGuard(['USER', 'ADMIN', 'EMPLEADO'])] },
+  { path: 'cliente/menu', component: ClienteMenu },
   { path: 'cliente/carrito', component: Carrito, canActivate: [authGuard, roleGuard(['USER'])] },
   { path: 'cliente/perfil', component: ClientePerfil, canActivate: [authGuard, roleGuard(['USER'])] },
   { path: 'cliente/notificaciones', component: Notificaciones, canActivate: [authGuard, roleGuard(['USER'])] },
-  { path: 'cliente/top', component: Top, canActivate: [authGuard, roleGuard(['USER'])] },
+  { path: 'cliente/top', component: Top },
   { path: 'cliente/calificar', component: Calificar, canActivate: [authGuard, roleGuard(['USER'])] },
   { path: 'cliente/mensaje/:type', component: MensajePage, canActivate: [authGuard, roleGuard(['USER'])] },
-  { path: 'cliente/categoria/:id', component: CategoryPage, canActivate: [authGuard, roleGuard(['USER'])] },
-  { path: 'cliente/todos', component: TodosPage, canActivate: [authGuard, roleGuard(['USER'])] },
+  { path: 'cliente/categoria/:id', component: CategoryPage },
+  { path: 'cliente/todos', component: TodosPage },
 
   // --- Rutas de Administrador ---
   { path: 'administrador/menu', component: AdminMenu, canActivate: [authGuard, roleGuard(['ADMIN'])] },

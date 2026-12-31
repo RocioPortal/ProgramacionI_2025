@@ -26,11 +26,8 @@ class Pedido(Resource):
         return {"mensaje": f"Pedido con ID {id} eliminado con éxito"}, 200
 
     @jwt_required()
-<<<<<<< HEAD
-    @role_required(['USER', 'ADMIN', 'ENCARGADO']) 
-=======
     @role_required(['USER', 'ADMIN', 'EMPLEADO'])
->>>>>>> 518d98bf89ccbed7de7c38f1500aff56d85f3105
+
     def put(self, id):
         pedido = db.session.get(PedidoModel, id)
         if not pedido:
