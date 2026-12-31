@@ -14,6 +14,7 @@
           <h6>{{ product.name }}</h6>
           <p class="text-muted small">{{ product.description }}</p>
           <span class="price">{{ product.price | currency:'$':'symbol':'1.0-0' }}</span>
+          <span class="badge bg-success ms-2" *ngIf="product.descuento">{{ product.descuento }}% OFF</span>
         </div>
         
         <a (click)="addToCart(product)" class="add-button" style="cursor: pointer;">

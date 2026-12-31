@@ -61,8 +61,6 @@ class Producto(Resource):
 
 
 class Productos(Resource):
-    @jwt_required()
-    @role_required(['USER', 'ADMIN', 'EMPLEADO'])
     def get(self):
         page = int(request.args.get('page', 1))
         per_page = int(request.args.get('per_page', 10))
@@ -90,6 +88,9 @@ class Productos(Resource):
                 query = query.filter(ProductoModel.precio <= float(precio_max))
             except ValueError:
                 return {'message': 'precio_max debe ser un número válido'}, 400
+
+        if categoria := request.args.get('categoria'):
+            query = query.filter(ProductoModel.categoria == categoria)
 
         # Ordenamiento
         match request.args.get('sort_by'):
