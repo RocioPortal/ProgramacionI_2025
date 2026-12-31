@@ -44,7 +44,7 @@ export class BienvenidaPage implements OnInit {
       title: 'Come rico y casero',
       text: 'Disfruta de un sabroso plato a un precio increíble.',
       buttonText: 'COMENZAR',
-      nextLink: '/login'         
+      nextLink: '/bienvenida'
     }
   ];
 
