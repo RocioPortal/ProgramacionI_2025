@@ -93,6 +93,10 @@
 
     <p class="text-center text-muted mt-4" style="font-size:.85rem">· Fin del historial ·</p>
   </div>
+    <div class="mt-4" *ngIf="avisos.length">
+    <h5 class="fw-bold">Avisos</h5>
+    <div class="alert alert-light border" *ngFor="let a of avisos">{{ a.mensaje }}</div>
+  </div>
 </div>
 
 <app-navbar></app-navbar>

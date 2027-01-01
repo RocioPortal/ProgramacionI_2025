@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { Navbar } from '../../../components/navbar/navbar';
 import { PedidoService } from '../../../services/pedido';
 import { Pedido, OrdenItem } from '../../../interfaces/pedido.interfaces';
+import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../../../services/auth';
 
 @Component({
   selector: 'app-notificaciones',
@@ -14,16 +16,20 @@ import { Pedido, OrdenItem } from '../../../interfaces/pedido.interfaces';
 })
 export class Notificaciones implements OnInit {
   pedidos: Pedido[] = [];
+  avisos: any[] = [];
   cargando = true;
   error = '';
   pedidoExpandido: number | null = null;
   ordenesPorPedido: { [id: number]: OrdenItem[] } = {};
   cargandoOrdenes: { [id: number]: boolean } = {};
 
-  constructor(private pedidoService: PedidoService) {}
+  constructor(private pedidoService: PedidoService, private http: HttpClient, private auth: AuthService) {}
 
   ngOnInit(): void {
     this.cargarPedidos();
+    this.http.get<any[]>(`http://127.0.0.1:5000/usuarios/${this.auth.getUserId()}/notificaciones`,
+      { headers: { Authorization: `Bearer ${this.auth.getToken()}` } })
+      .subscribe(a => this.avisos = a);
   }
 
   cargarPedidos(): void {
