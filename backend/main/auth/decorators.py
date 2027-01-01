@@ -10,7 +10,11 @@ def role_required(roles):
         @wraps(fn)
         def wrapper(*args, **kwargs):          
             verify_jwt_in_request()                   
-            claims = get_jwt()                          
+            claims = get_jwt() 
+            # Una cuenta bloqueada pierde el acceso aunque tenga token
+            usuario = db.session.get(Usuario, claims.get('id'))
+            if not usuario or usuario.estado == 'suspendido':
+                return {"mensaje": "Tu cuenta está bloqueada", "bloqueado": True}, 403                         
             if claims['rol'] in roles:                  
                 return fn(*args, **kwargs)      
             return {"msg": "No autorizado"}, 403   

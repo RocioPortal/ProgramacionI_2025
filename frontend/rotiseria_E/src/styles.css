@@ -105,3 +105,10 @@ h1, h2, h3, h4 {
   font-weight: bold;
   color: white;
 }
+
+/* Botones deshabilitados: naranja claro en vez de blanco */
+.btn-custom:disabled,
+.btn-naranja:disabled {
+  background-color: var(--color-principal);
+  opacity: 0.5;
+}

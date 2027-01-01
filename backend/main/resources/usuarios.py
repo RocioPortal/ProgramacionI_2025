@@ -6,11 +6,14 @@ from .. import db
 import re
 from main.auth.decorators import role_required
 from flask_jwt_extended import get_jwt_identity
+from main.mail.functions import sendMail
 
 class Usuario(Resource):
     @role_required(['USER', 'ADMIN', 'EMPLEADO'])
     def get(self, id_user):
+        # id del usuario autenticado
         usuario_actual_id = get_jwt_identity()
+        # comparación
         if str(usuario_actual_id) != str(id_user):
             usuario_actual = db.session.get(UsuarioModel, usuario_actual_id)
             if not usuario_actual or usuario_actual.rol != 'ADMIN':
@@ -36,13 +39,16 @@ class Usuario(Resource):
             return 'El id que intentan editar es inexistente', 404
 
         data = request.get_json()
-        
+        estado_anterior = usuario.estado
+
+        # Solo el admin cambia roles o modifica cuentas del personal
         if usuario_actual.rol != 'ADMIN':
             if str(usuario_actual_id) != str(id_user) and usuario.rol != 'USER':
                 return {'message': 'No podés modificar esta cuenta'}, 403
             if 'rol' in data and data['rol'] != usuario.rol:
                 return {'message': 'Solo el administrador puede cambiar roles'}, 403
 
+        # Validación del correo electrónico
         if 'email' in data:
             email = data['email']
             if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
@@ -50,20 +56,27 @@ class Usuario(Resource):
 
         if 'nombre' in data:
             usuario.nombre = data['nombre']
+        # Solo ADMIN/EMPLEADO pueden cambiar rol y estado
         if usuario_actual and usuario_actual.rol in ['ADMIN', 'EMPLEADO']:
             if 'rol' in data:
                 usuario.rol = data['rol']
             if 'estado' in data:
-                if data['estado'] == 'activo' and usuario.estado == 'suspendido':
-                    usuario.estado = 'activo'
-                else:
-                    usuario.estado = data['estado']
+                usuario.estado = data['estado']
         if 'email' in data:
             usuario.email = data['email']
         if 'telefono' in data:
             usuario.telefono = data['telefono']
 
         db.session.commit()
+
+        # Avisa al cliente cuando le activan la cuenta
+        if estado_anterior == 'suspendido' and usuario.estado == 'activo':
+            try:
+                sendMail(to=[usuario.email], subject="Tu cuenta está activa",
+                         template='activado_mail', nombre=usuario.nombre)
+            except Exception as e:
+                print(f"Error al enviar el mail de activación: {e}")
+
         return 'Usuario editado con éxito', 200
 
     @role_required(['ADMIN', 'EMPLEADO'])
@@ -71,7 +84,7 @@ class Usuario(Resource):
         # Obtener el ID del usuario autenticado
         usuario_actual_id = get_jwt_identity()
 
-        # comparación 
+        # comparación
         if str(usuario_actual_id) != str(id_user):
             usuario_actual = db.session.query(UsuarioModel).get(usuario_actual_id)
             if not usuario_actual or usuario_actual.rol not in ['ADMIN', 'EMPLEADO']:
@@ -108,59 +121,41 @@ class Usuarios(Resource):
 
         usuarios = db.session.query(UsuarioModel)
 
-        #FILTROS
-
-        # Filtrar por estado
+        # FILTROS
         if request.args.get('estado'):
             usuarios = usuarios.filter(UsuarioModel.estado == request.args.get('estado'))
-
-        # Filtrar por rol
         if request.args.get('rol'):
             usuarios = usuarios.filter(UsuarioModel.rol == request.args.get('rol'))
-
-        # Filtrar por nombre
         if request.args.get('nombre'):
             usuarios = usuarios.filter(UsuarioModel.nombre.like(f"%{request.args.get('nombre')}%"))
-
-        # Filtrar por email 
         if request.args.get('email'):
             usuarios = usuarios.filter(UsuarioModel.email.like(f"%{request.args.get('email')}%"))
-
-        # Filtrar por teléfono
         if request.args.get('telefono'):
             usuarios = usuarios.filter(UsuarioModel.telefono.like(f"%{request.args.get('telefono')}%"))
 
-        #ORDENAMIENTO
-
-        # Ordenar por ID
+        # ORDENAMIENTO
         if request.args.get('sortby_id'):
             if request.args.get('sortby_id').lower() == 'desc':
                 usuarios = usuarios.order_by(desc(UsuarioModel.id_user))
             else:
                 usuarios = usuarios.order_by(UsuarioModel.id_user)
-
-        # Ordenar por nombre
         if request.args.get('sortby_nombre'):
             if request.args.get('sortby_nombre').lower() == 'desc':
                 usuarios = usuarios.order_by(desc(UsuarioModel.nombre))
             else:
                 usuarios = usuarios.order_by(UsuarioModel.nombre)
-
-        # Ordenar por rol
         if request.args.get('sortby_rol'):
             if request.args.get('sortby_rol').lower() == 'desc':
                 usuarios = usuarios.order_by(desc(UsuarioModel.rol))
             else:
                 usuarios = usuarios.order_by(UsuarioModel.rol)
-
-        # Ordenar por estado
         if request.args.get('sortby_estado'):
             if request.args.get('sortby_estado').lower() == 'desc':
                 usuarios = usuarios.order_by(desc(UsuarioModel.estado))
             else:
                 usuarios = usuarios.order_by(UsuarioModel.estado)
 
-        #resultado paginado
+        # Resultado paginado
         usuarios_paginados = usuarios.paginate(page=page, per_page=per_page, error_out=False)
 
         return jsonify({
@@ -179,7 +174,7 @@ class Usuarios(Resource):
         if 'rol' in data and data['rol'] != 'USER':
             return {"message": "Solo ADMIN puede asignar roles distintos a USER"}, 403
         else:
-            data['rol'] = 'USER' 
+            data['rol'] = 'USER'  # Asignación automática si no es ADMIN
 
         # Validación de correo
         if 'email' in data:

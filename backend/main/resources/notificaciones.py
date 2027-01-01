@@ -8,6 +8,7 @@ from main.auth.decorators import role_required
 class Notificacion(Resource):
     # Devuelve los avisos guardados del usuario que inició sesión
     @jwt_required()
+    @role_required(['USER', 'ADMIN', 'EMPLEADO'])
     def get(self, usuario_id):
         if str(usuario_id) != get_jwt_identity():
             return {'mensaje': 'No autorizado'}, 403
