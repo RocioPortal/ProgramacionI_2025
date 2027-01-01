@@ -122,3 +122,10 @@ class Productos(Resource):
         db.session.add(nuevo_producto)
         db.session.commit()
         return nuevo_producto.to_json(), 201
+
+class TopProductos(Resource):
+    def get(self):
+        items = [{**p.to_json(), **p.stats()} for p in ProductoModel.query.all()]
+        items = [p for p in items if p['vendidos'] or p['cantidad_valoraciones']]
+        items.sort(key=lambda p: (p['promedio'], p['vendidos']), reverse=True)
+        return items, 200   
