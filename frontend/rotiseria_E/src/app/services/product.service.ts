@@ -10,7 +10,7 @@ import { PaginatedProducts, Product } from '../interfaces/product.interfaces';
   providedIn: 'root'
 })
 export class ProductService {
-  private apiUrl = 'http://127.0.0.1:5000'; 
+  private apiUrl = 'http://127.0.0.1:5000';
 
   constructor(
     private http: HttpClient,
@@ -39,6 +39,11 @@ export class ProductService {
       headers: this.getAuthHeaders(),
       params: params
     });
+  }
+
+  // Ranking de productos (público, no necesita token)
+  getTop(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/productos/top`);
   }
 
   getProductById(id: number): Observable<Product> {

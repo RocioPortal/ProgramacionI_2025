@@ -1,24 +1,8 @@
-Bienvenid@ {{ nombre }} a Sabores de Mamás
+¡Bienvenid@ a Sabores de Mamás!
+Hola {{ nombre }}, gracias por unirte.
 
-Gracias por unirte a nuestra comunidad.
+Tu cuenta está pendiente de aprobación. Te avisaremos por mail cuando puedas hacer pedidos.
 
-Algunos productos de la rotisería:
-- Ñoquis
-- Variedad de pizzas
-- Milanesas
-- Pollo al horno
+Mientras tanto, mirá el Top de sabores: http://localhost:4200/cliente/top
 
-Los favoritos de nuestros clientes:
-- Hamburguesas 
-- Lomo pizza 
-- Empanadas 
-
-Comentarios:
-- "¡La mejor comida casera que he probado!"
-- "Excelente atención y productos deliciosos."
-- "Siempre vuelvo por sus empanadas, son increíbles."
-
-Si necesitas algo, no dudes en escribirnos.
-¡Nos vemos pronto!
-
-— El equipo de Sabores de Mamás
+El equipo de Sabores de Mamás

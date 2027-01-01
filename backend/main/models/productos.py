@@ -13,6 +13,18 @@ class Producto(db.Model):
     
     valoraciones = db.relationship('Valoracion', back_populates='producto', cascade="all, delete", single_parent=True) 
     ordenes = db.relationship('Orden',back_populates='producto',cascade='all, delete-orphan',lazy='select')
+
+    def stats(self):
+        notas = [v.calificacion for v in self.valoraciones]
+        comentarios = [v.comentario for v in self.valoraciones
+                       if v.comentario and v.comentario != '(Sin comentario)']
+        return {
+            'promedio': round(sum(notas) / len(notas), 1) if notas else 0,
+            'cantidad_valoraciones': len(notas),
+            'vendidos': sum(o.cantidad for o in self.ordenes
+                            if o.pedido and o.pedido.estado != 'cancelado'),
+            'comentario': comentarios[-1] if comentarios else ''
+        }
     
     def to_json(self):
         return {

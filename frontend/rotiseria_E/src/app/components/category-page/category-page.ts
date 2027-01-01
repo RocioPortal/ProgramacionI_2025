@@ -14,6 +14,7 @@ interface Product {
   price: number;
   image: string;
   descuento?: number;
+  disponible?: boolean;
 }
 
 @Component({
@@ -45,7 +46,7 @@ export class CategoryPage implements OnInit {
     const id = this.route.snapshot.paramMap.get('id') || '';
     this.categoryTitle = this.titulos[id] || 'Categoría no encontrada';
 
-    this.productService.getProducts(1, 100, { categoria: id, disponible: 'true' })
+    this.productService.getProducts(1, 100, { categoria: id })
       .subscribe(res => {
         this.products = res.productos.map((p: any) => ({
           id_prod: p.id_prod,
@@ -53,12 +54,15 @@ export class CategoryPage implements OnInit {
           description: p.descripcion || '',
           price: p.precio,
           image: getProductImage(p.nombre),
-          descuento: p.descuento
+          descuento: p.descuento,
+          disponible: p.disponible
         }));
       });
   }
 
   addToCart(product: Product) {
+    if (!product.disponible) return;
+
     if (!this.auth.isLoggedIn()) {
       if (confirm('Para hacer un pedido tenés que iniciar sesión o registrarte. ¿Querés hacerlo ahora?')) {
         this.router.navigate(['/login']);

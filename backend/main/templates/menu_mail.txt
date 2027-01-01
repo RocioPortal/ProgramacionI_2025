@@ -1,0 +1,3 @@
+{{ mensaje }}
+Entrá a la app y hacé tu pedido. ¡No te lo pierdas!
+El equipo de Sabores de Mamás
