@@ -65,3 +65,16 @@ def register():
     except Exception as e:
         db.session.rollback()
         return {"mensaje": f"Error al registrar: {str(e)}"}, 500
+
+@auth.route('/password', methods=['PUT'])
+@jwt_required()
+def cambiar_password():
+    data = request.get_json()
+    usuario = db.session.get(Usuario, int(get_jwt_identity()))
+    if not usuario.validate_pass(data.get('actual', '')):
+        return {'mensaje': 'La contraseña actual es incorrecta'}, 400
+    if len(data.get('nueva', '')) < 6:
+        return {'mensaje': 'La nueva contraseña debe tener al menos 6 caracteres'}, 400
+    usuario.plain_password = data['nueva']
+    db.session.commit()
+    return {'mensaje': 'Contraseña actualizada'}, 200

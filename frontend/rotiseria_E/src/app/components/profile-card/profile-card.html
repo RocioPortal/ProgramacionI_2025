@@ -38,6 +38,18 @@
       <input type="tel" class="form-control" [(ngModel)]="editTelefono" placeholder="+261 ...">
     </div>
 
+    <!-- Se despliega al tocar el texto -->
+    <details class="mb-3 text-start">
+      <summary class="fw-semibold text-naranja" style="cursor: pointer;">Cambiar contraseña</summary>
+      <div class="mt-3">
+        <input type="password" class="form-control mb-2" [(ngModel)]="passActual" placeholder="Contraseña actual">
+        <input type="password" class="form-control mb-2" [(ngModel)]="passNueva" placeholder="Contraseña nueva">
+        <input type="password" class="form-control mb-2" [(ngModel)]="passRepetida" placeholder="Repetir contraseña nueva">
+        <button type="button" class="btn btn-outline-naranja w-100" (click)="cambiarPassword()">Actualizar contraseña</button>
+        <p class="small mt-2 mb-0" *ngIf="mensajePass">{{ mensajePass }}</p>
+      </div>
+    </details>
+
     <div class="d-flex gap-2 mt-2">
       <button (click)="cancelarEdicion()" class="btn btn-outline-secondary flex-fill">Cancelar</button>
       <button (click)="guardarCambios()" class="btn btn-naranja flex-fill" [disabled]="guardando">

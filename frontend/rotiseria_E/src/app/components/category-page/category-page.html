@@ -13,8 +13,16 @@
         <div class="info-container-custom">
           <h6>{{ product.name }}</h6>
           <p class="text-muted small">{{ product.description }}</p>
-          <span class="price">{{ product.price | currency:'$':'symbol':'1.0-0' }}</span>
-          <span class="badge bg-success ms-2" *ngIf="product.descuento">{{ product.descuento }}% OFF</span>
+
+          <!-- Con promo: precio tachado, precio final y porcentaje -->
+          <ng-container *ngIf="product.descuento; else precioNormal">
+            <span class="text-muted text-decoration-line-through me-2">{{ product.price | currency:'$':'symbol':'1.0-0' }}</span>
+            <span class="price">{{ product.price * (1 - product.descuento / 100) | currency:'$':'symbol':'1.0-0' }}</span>
+            <span class="badge bg-success ms-2">{{ product.descuento }}% OFF</span>
+          </ng-container>
+          <ng-template #precioNormal>
+            <span class="price">{{ product.price | currency:'$':'symbol':'1.0-0' }}</span>
+          </ng-template>
         </div>
 
         <a *ngIf="product.disponible" (click)="addToCart(product)" class="add-button" style="cursor: pointer;">
