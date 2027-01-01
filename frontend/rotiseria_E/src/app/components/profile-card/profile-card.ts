@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
+import { HttpClient } from '@angular/common/http';
 
 export interface UserProfile {
   name: string;
@@ -24,6 +25,10 @@ export class ProfileCardComponent implements OnInit {
   @Input() user: UserProfile | null = null;
 
   modoEdicion = false;
+  passActual = '';
+  passNueva = '';
+  passRepetida = '';
+  mensajePass = '';
   guardando = false;
   mensajeExito = '';
   mensajeError = '';
@@ -34,7 +39,8 @@ export class ProfileCardComponent implements OnInit {
 
   constructor(
     private userService: UserService,
-    private authService: AuthService
+    private authService: AuthService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -101,6 +107,23 @@ export class ProfileCardComponent implements OnInit {
         this.guardando = false;
         this.mensajeError = 'Hubo un error al guardar. Verificá los datos.';
       }
+    });
+  }
+
+  cambiarPassword(): void {
+    if (this.passNueva !== this.passRepetida) {
+      this.mensajePass = 'Las contraseñas nuevas no coinciden';
+      return;
+    }
+    this.http.put<any>('http://127.0.0.1:5000/auth/password',
+      { actual: this.passActual, nueva: this.passNueva },
+      { headers: { Authorization: `Bearer ${this.authService.getToken()}` } }
+    ).subscribe({
+      next: r => {
+        this.mensajePass = r.mensaje;
+        this.passActual = this.passNueva = this.passRepetida = '';
+      },
+      error: e => this.mensajePass = e.error?.mensaje || 'No se pudo cambiar la contraseña'
     });
   }
 
