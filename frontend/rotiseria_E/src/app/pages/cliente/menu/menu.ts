@@ -38,8 +38,8 @@ export class Menu implements OnInit {
     this.productService.getProducts(1, 100).subscribe({
       next: (data: any) => {
         const todos = data.productos || data;
-        // Solo mostramos productos disponibles
-        this.productos = todos.filter((p: any) => p.disponible === true || p.disponible === 1);
+        // Mostramos todos; los agotados salen como "Agotado"
+        this.productos = todos;
         this.productosFiltrados = this.productos;
       },
       error: (error) => console.error('Error al cargar productos:', error)

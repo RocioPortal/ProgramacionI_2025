@@ -36,6 +36,12 @@ class Usuario(Resource):
             return 'El id que intentan editar es inexistente', 404
 
         data = request.get_json()
+        
+        if usuario_actual.rol != 'ADMIN':
+            if str(usuario_actual_id) != str(id_user) and usuario.rol != 'USER':
+                return {'message': 'No podés modificar esta cuenta'}, 403
+            if 'rol' in data and data['rol'] != usuario.rol:
+                return {'message': 'Solo el administrador puede cambiar roles'}, 403
 
         if 'email' in data:
             email = data['email']
