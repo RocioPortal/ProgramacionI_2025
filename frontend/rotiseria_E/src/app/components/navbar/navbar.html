@@ -9,7 +9,12 @@
     <i class="bi bi-cart-fill"></i>
   </a>
   <a routerLink="/cliente/notificaciones" routerLinkActive="active">
-    <i class="bi bi-bell-fill"></i><br>Notif.
+    <span class="position-relative d-inline-block">
+      <i class="bi bi-bell-fill"></i>
+      @if (sinLeer > 0) {
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ sinLeer }}</span>
+      }
+    </span><br>Notif.
   </a>
   <a routerLink="/cliente/perfil" routerLinkActive="active">
     <i class="bi bi-person-fill"></i><br>Perfil

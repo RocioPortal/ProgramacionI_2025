@@ -1,0 +1,1 @@
+¡Hola, {{ nombre }}! Tu cuenta ya está activa. Podés iniciar sesión y hacer tu pedido.

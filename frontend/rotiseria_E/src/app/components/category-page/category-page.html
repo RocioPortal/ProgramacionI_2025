@@ -6,9 +6,9 @@
 <div class="container mb-5 pb-5">
   <div *ngFor="let product of products">
     <div class="card product-full-image-card">
-      
+
       <img [src]="product.image" [alt]="product.name" class="card-img-top">
-      
+
       <div class="card-body-custom">
         <div class="info-container-custom">
           <h6>{{ product.name }}</h6>
@@ -16,10 +16,11 @@
           <span class="price">{{ product.price | currency:'$':'symbol':'1.0-0' }}</span>
           <span class="badge bg-success ms-2" *ngIf="product.descuento">{{ product.descuento }}% OFF</span>
         </div>
-        
-        <a (click)="addToCart(product)" class="add-button" style="cursor: pointer;">
+
+        <a *ngIf="product.disponible" (click)="addToCart(product)" class="add-button" style="cursor: pointer;">
           <button class="btn-naranja rounded-circle p-0" style="width: 45px; height: 45px; font-size: 1.4rem;">+</button>
         </a>
+        <span *ngIf="!product.disponible" class="badge bg-secondary">Agotado</span>
       </div>
     </div>
   </div>

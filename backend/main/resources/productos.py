@@ -8,6 +8,15 @@ from flask_jwt_extended import jwt_required
 from main.auth.decorators import role_required
 from main.mail.functions import sendMail
 
+def correos_clientes():
+    return [c.email for c in UsuarioModel.query.filter_by(rol='USER', estado='activo')]
+
+def avisar_menu(mensaje):
+    try:
+        sendMail(to=correos_clientes(), subject="Cambios en el menú", template='menu_mail', mensaje=mensaje)
+    except Exception as e:
+        print(f"Error al avisar cambios del menú: {e}")
+
 class Producto(Resource):
     @jwt_required()
     @role_required(['USER', 'ADMIN', 'EMPLEADO'])
@@ -25,27 +34,26 @@ class Producto(Resource):
             return {'message': 'Producto no encontrado'}, 404
 
         data = request.get_json()
+        precio_anterior = producto.precio
+        producto.categoria = data.get('categoria') or producto.categoria
         producto.nombre = data.get('nombre', producto.nombre)
         producto.descripcion = data.get('descripcion', producto.descripcion)
         producto.precio = data.get('precio', producto.precio)
         producto.disponible = data.get('disponible', producto.disponible)
         producto.descuento = data.get('descuento', producto.descuento)
 
+        db.session.commit()
 
-        # NOTIFICACIONES POR MAIL 
+        # Aviso por mail: promoción o cambio de precio
         if data.get('notificar') == True:
-            clientes = db.session.query(UsuarioModel).filter(UsuarioModel.rol == 'USER').all() 
-            correos = [cliente.email for cliente in clientes]
-            
-            if correos:
-                sendMail(
-                    to=correos,
-                    subject=f"¡Oferta especial en {producto.nombre}!",
-                    template='promo_mail',  
-                    producto=producto
-                )
+            try:
+                sendMail(to=correos_clientes(), subject=f"¡Oferta especial en {producto.nombre}!",
+                         template='promo_mail', producto=producto)
+            except Exception as e:
+                print(f"Error al enviar la promoción: {e}")
+        elif float(producto.precio) != float(precio_anterior):
+            avisar_menu(f"Actualizamos el precio de {producto.nombre}: ahora cuesta ${producto.precio:.0f}.")
 
-        db.session.commit()  
         return {'message': 'Producto actualizado con éxito'}, 200
 
     @jwt_required()
@@ -57,11 +65,12 @@ class Producto(Resource):
 
         db.session.delete(producto)
         db.session.commit()
+        avisar_menu(f"{producto.nombre} ya no está en nuestro menú. ¡Vení a descubrir otras opciones!")
         return {'message': 'Producto eliminado con éxito'}, 200
 
 
 class Productos(Resource):
-    def get(self):
+    def get(self):  # público: el menú se ve sin cuenta
         page = int(request.args.get('page', 1))
         per_page = int(request.args.get('per_page', 10))
 
@@ -121,4 +130,12 @@ class Productos(Resource):
         nuevo_producto = ProductoModel.from_json(data)
         db.session.add(nuevo_producto)
         db.session.commit()
+        avisar_menu(f"Agregamos a nuestro menú: {nuevo_producto.nombre}. ¡Tenés que probarlo!")
         return nuevo_producto.to_json(), 201
+
+class TopProductos(Resource):
+    def get(self):  # primero calificación, a igualdad las ventas
+        items = [{**p.to_json(), **p.stats()} for p in ProductoModel.query.all()]
+        items = [p for p in items if p['vendidos'] or p['cantidad_valoraciones']]
+        items.sort(key=lambda p: (p['promedio'], p['vendidos']), reverse=True)
+        return items, 200

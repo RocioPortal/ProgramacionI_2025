@@ -1,0 +1,41 @@
+.top-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: #f3f3f3;
+  color: #222;
+}
+
+.top-foto {
+  width: 80px;
+  height: 70px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.estrellas {
+  position: relative;
+  display: inline-block;
+  font-size: 1.5rem;
+  color: #d0d0d0;
+  white-space: nowrap;
+}
+
+.estrellas-llenas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: #ffb238;
+}
+
+.top-item .text-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  margin-left: auto;
+}

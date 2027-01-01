@@ -38,6 +38,7 @@ def create_app():
 
     import main.resources as resources
     from main.resources.orden import Orden, Ordenes
+    from main.resources.productos import TopProductos
 
     # Registrar recursos
     api.add_resource(resources.UsuarioResource, '/usuario/<int:id_user>')
@@ -50,6 +51,7 @@ def create_app():
     api.add_resource(resources.PedidoResource, '/pedido/<int:id>')
     api.add_resource(resources.OrdenesResource, '/ordenes')
     api.add_resource(resources.OrdenResource, '/orden/<int:id>')
+    api.add_resource(TopProductos, '/productos/top')
 
     api.init_app(app)
 

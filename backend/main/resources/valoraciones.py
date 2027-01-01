@@ -1,8 +1,8 @@
 from flask_restful import Resource
 from flask import request, jsonify
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from sqlalchemy import desc
-from main.models import ValoracionesModel
+from main.models import ValoracionesModel, OrdenModel, PedidoModel
 from main import db
 from main.auth.decorators import role_required
 
@@ -12,23 +12,32 @@ class Valoracion(Resource):
     @role_required(['USER'])
     def post(self):
         data = request.get_json()
-        campos_obligatorios = ['id_user', 'id_prod', 'calificacion', 'comentario']
-        if not all(campo in data for campo in campos_obligatorios):
+        data['id_user'] = int(get_jwt_identity())
+        campos = ['id_prod', 'calificacion', 'comentario']
+        if not all(campo in data for campo in campos):
             return "Faltan datos obligatorios", 400
 
         if not (1 <= data['calificacion'] <= 5):
             return "La calificación debe estar entre 1 y 5", 400
 
-        nueva_valoracion = ValoracionesModel(
-            id_user=data['id_user'],
-            id_prod=data['id_prod'],
-            calificacion=data['calificacion'],
-            comentario=data['comentario']
-        )
-        db.session.add(nueva_valoracion)
+        # Solo se califica lo que se consumió (pedido entregado)
+        consumido = OrdenModel.query.join(PedidoModel, OrdenModel.id_pedido == PedidoModel.id_pedido).filter(
+            PedidoModel.id_user == data['id_user'], PedidoModel.estado == 'entregado',
+            OrdenModel.id_prod == data['id_prod']).first()
+        if not consumido:
+            return {'mensaje': 'Solo podés calificar productos de pedidos entregados'}, 403
+
+        # Una valoración por cliente y producto: si ya existe, se actualiza
+        valoracion = ValoracionesModel.query.filter_by(
+            id_user=data['id_user'], id_prod=data['id_prod']).first()
+        if not valoracion:
+            valoracion = ValoracionesModel(id_user=data['id_user'], id_prod=data['id_prod'])
+            db.session.add(valoracion)
+        valoracion.calificacion = data['calificacion']
+        valoracion.comentario = data['comentario']
         db.session.commit()
 
-        return nueva_valoracion.get_json(), 201
+        return valoracion.get_json(), 201
 
     @jwt_required()
     def get(self):
