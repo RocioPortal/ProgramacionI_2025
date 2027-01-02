@@ -1,29 +1,19 @@
-<div class="page-header">
-  <h1 class="header-title">Todos los Productos</h1>
-</div>
-
 <div class="container mt-3 mb-5 pb-5">
-  
-  <app-product-list 
-    [products]="products" 
-    listStyle="row"  
-    userRole="cliente">
-  </app-product-list>
 
-  <nav *ngIf="totalPages > 1" class="d-flex justify-content-center mt-4">
-    <ul class="pagination pagination-sm">
-      <li class="page-item" [class.disabled]="currentPage === 1">
-        <a class="page-link" href="javascript:void(0)" (click)="goToPage(currentPage - 1)">&laquo;</a>
-      </li>
-      <li *ngFor="let pageNum of getPageNumbers()" class="page-item" [class.active]="currentPage === pageNum">
-        <a class="page-link" href="javascript:void(0)" (click)="goToPage(pageNum)">{{ pageNum }}</a>
-      </li>
-      <li class="page-item" [class.disabled]="currentPage === totalPages">
-        <a class="page-link" href="javascript:void(0)" (click)="goToPage(currentPage + 1)">&raquo;</a>
-      </li>
-    </ul>
-  </nav>
-  
+  <a routerLink="/cliente/menu" class="text-dark fs-3"><i class="bi bi-arrow-left"></i></a>
+
+  <div class="text-center mb-4">
+    <h1 class="d-inline-block text-white fw-bold rounded-pill px-4 py-2 fs-5"
+      style="background-color: var(--color-principal);">Todos los productos</h1>
+  </div>
+
+  <section *ngFor="let seccion of secciones" class="mb-4">
+    <h5 class="fw-bold mb-2" style="color: var(--color-principal);">{{ seccion.titulo }}</h5>
+
+    <app-product-list [products]="seccion.productos" listStyle="row" userRole="cliente">
+    </app-product-list>
+  </section>
+
 </div>
 
 <app-navbar></app-navbar>
